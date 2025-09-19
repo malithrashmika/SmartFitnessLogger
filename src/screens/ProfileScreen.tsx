@@ -3,6 +3,7 @@ import { View, StyleSheet } from "react-native";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 import { Button, Text, Card, useTheme } from "react-native-paper";
+import ScreenWrapper from "../components/ScreenWrapper";
 
 export default function ProfileScreen() {
   const { user, logout } = useContext(AuthContext);
@@ -16,7 +17,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.surfaceVariant }]}>
+   <ScreenWrapper>
       <Card style={{ padding: 15, marginBottom: 20 }}>
         <Text style={{ fontWeight: "bold", marginBottom: 5, color: colors.onSurface }}>
           Email:
@@ -27,7 +28,7 @@ export default function ProfileScreen() {
       <Button mode="contained" buttonColor={colors.error} onPress={handleLogout}>
         Logout
       </Button>
-    </View>
+    </ScreenWrapper>
   );
 }
 
