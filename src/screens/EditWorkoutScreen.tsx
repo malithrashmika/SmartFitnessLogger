@@ -1,12 +1,23 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, Button, StyleSheet, Alert } from "react-native";
-import { updateWorkout, Workout } from "../services/workoutService";
+import React, { useState, useContext } from "react";
+import { View, StyleSheet, Alert } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
+import { TextInput, Button, useTheme } from "react-native-paper";
+import { Workout, updateWorkout } from "../services/workoutService";
+import { AuthContext } from "../context/AuthContext";
+import ScreenWrapper from "../components/ScreenWrapper";
+
+type RouteParams = {
+  workout: Workout;
+};
 
 export default function EditWorkoutScreen() {
   const navigation = useNavigation<any>();
-  const route = useRoute<any>();
-  const { workout } = route.params as { workout: Workout };
+  const route = useRoute();
+  const { workout } = route.params as RouteParams;
+  const { user } = useContext(AuthContext);
+
+  const theme = useTheme();
+  const colors = theme.colors;
 
   const [title, setTitle] = useState(workout.title);
   const [duration, setDuration] = useState(workout.duration.toString());
@@ -17,7 +28,12 @@ export default function EditWorkoutScreen() {
       return;
     }
     try {
-      await updateWorkout(workout.id!, { title, duration: parseInt(duration) });
+      await updateWorkout(workout.id!, {
+        userId: user!.uid,
+        title,
+        duration: parseInt(duration),
+        date: workout.date, // keep original date
+      });
       Alert.alert("Success", "Workout updated!");
       navigation.goBack();
     } catch (err: any) {
@@ -26,18 +42,31 @@ export default function EditWorkoutScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>Workout Title</Text>
-      <TextInput style={styles.input} value={title} onChangeText={setTitle} />
-      <Text style={styles.label}>Duration (minutes)</Text>
-      <TextInput style={styles.input} value={duration} onChangeText={setDuration} keyboardType="numeric" />
-      <Button title="Update Workout" onPress={handleUpdate} />
-    </View>
+    <ScreenWrapper>
+      <TextInput label="Workout Title" value={title} onChangeText={setTitle} mode="outlined" />
+      <TextInput
+        label="Workout Title"
+        value={title}
+        onChangeText={setTitle}
+        mode="outlined"
+        style={styles.input}
+      />
+      <TextInput
+        label="Duration (minutes)"
+        value={duration}
+        onChangeText={setDuration}
+        keyboardType="numeric"
+        mode="outlined"
+        style={styles.input}
+      />
+      <Button mode="contained" buttonColor={colors.primary} onPress={handleUpdate}>
+        Update Workout
+      </Button>
+    </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20 },
-  label: { marginBottom: 5, fontWeight: "bold" },
-  input: { borderWidth: 1, borderColor: "#ccc", marginBottom: 15, padding: 8, borderRadius: 5 },
+  input: { marginBottom: 15 },
 });

@@ -1,11 +1,15 @@
 import React, { useState, useContext } from "react";
-import { View, Text, TextInput, Button } from "react-native";
+import { View, StyleSheet } from "react-native";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
+import { TextInput, Button, Text, useTheme } from "react-native-paper";
 
 export default function LoginScreen() {
   const { login } = useContext(AuthContext);
   const navigation = useNavigation<any>();
+  const theme = useTheme();
+  const colors = theme.colors;
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -19,12 +23,49 @@ export default function LoginScreen() {
   };
 
   return (
-    <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
-      <Text>Login</Text>
-      <TextInput placeholder="Email" value={email} onChangeText={setEmail} style={{ borderWidth: 1, marginBottom: 10, padding: 8 ,backgroundColor: colors.background }} />
-      <TextInput placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} style={{ borderWidth: 1, marginBottom: 10, padding: 8,color: colors.text }} />
-      <Button title="Login" onPress={handleLogin} />
-      <Button title="Go to Register" onPress={() => navigation.navigate("Register")} />
+    <View style={[styles.container, { backgroundColor: colors.surfaceVariant }]}>
+      <Text style={[styles.title, { color: colors.onSurface }]}>Login</Text>
+
+      <TextInput
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        mode="outlined"
+        style={styles.input}
+        keyboardType="email-address"
+      />
+
+      <TextInput
+        label="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        mode="outlined"
+        style={styles.input}
+      />
+
+      <Button
+        mode="contained"
+        buttonColor={colors.primary}
+        onPress={handleLogin}
+        style={{ marginTop: 10 }}
+      >
+        Login
+      </Button>
+
+      <Button
+        mode="text"
+        onPress={() => navigation.navigate("Register")}
+        style={{ marginTop: 10 }}
+      >
+        Go to Register
+      </Button>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 20, justifyContent: "center" },
+  title: { fontSize: 24, fontWeight: "bold", marginBottom: 20, textAlign: "center" },
+  input: { marginBottom: 12 },
+});

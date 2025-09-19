@@ -1,26 +1,24 @@
 import React, { useState, useContext } from "react";
-import { View, StyleSheet } from "react-native";
-import { Text, TextInput, Button, Card } from "react-native-paper";
+import { View, StyleSheet, Alert } from "react-native";
 import { AuthContext } from "../context/AuthContext";
 import { addWorkout } from "../services/workoutService";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { RootStackParamList } from "../navigation/AppNavigator";
 import { useNavigation } from "@react-navigation/native";
+import { TextInput, Button, useTheme } from "react-native-paper";
 import { Timestamp } from "firebase/firestore";
-import { colors } from "./theme";
-
-type AddWorkoutScreenProp = NativeStackNavigationProp<RootStackParamList, "MainTabs">;
+import ScreenWrapper from "../components/ScreenWrapper";
 
 export default function AddWorkoutScreen() {
   const { user } = useContext(AuthContext);
-  const navigation = useNavigation<AddWorkoutScreenProp>();
+  const navigation = useNavigation<any>();
+  const theme = useTheme();
+  const colors = theme.colors;
 
   const [title, setTitle] = useState("");
   const [duration, setDuration] = useState("");
 
   const handleAdd = async () => {
     if (!title || !duration) {
-      alert("Please enter all fields");
+      Alert.alert("Error", "Please enter all fields");
       return;
     }
     try {
@@ -30,65 +28,40 @@ export default function AddWorkoutScreen() {
         duration: parseInt(duration),
         date: Timestamp.now(),
       });
-      alert("Workout added!");
+      Alert.alert("Success", "Workout added!");
       navigation.goBack();
     } catch (err: any) {
-      alert(err.message);
+      Alert.alert("Error", err.message);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <Card style={styles.card} mode="outlined">
-        <Card.Title title="Add Workout" titleStyle={styles.cardTitle} />
-        <Card.Content>
-          <TextInput
-            label="Workout Title"
-            mode="outlined"
-            value={title}
-            onChangeText={setTitle}
-            style={styles.input}
-          />
-          <TextInput
-            label="Duration (minutes)"
-            mode="outlined"
-            value={duration}
-            onChangeText={setDuration}
-            keyboardType="numeric"
-            style={styles.input}
-          />
-          <Button
-            mode="contained"
-            buttonColor={colors.primary}
-            style={styles.addButton}
-            onPress={handleAdd}
-          >
-            Add Workout
-          </Button>
-        </Card.Content>
-      </Card>
-    </View>
+     <ScreenWrapper>
+      <TextInput label="Workout Title" value={title} onChangeText={setTitle} mode="outlined" />
+      <TextInput
+        label="Workout Title"
+        value={title}
+        onChangeText={setTitle}
+        mode="outlined"
+        style={styles.input}
+      />
+      <TextInput
+        label="Duration (minutes)"
+        value={duration}
+        onChangeText={setDuration}
+        keyboardType="numeric"
+        mode="outlined"
+        style={styles.input}
+      />
+
+      <Button mode="contained" buttonColor={colors.primary} onPress={handleAdd}>
+        Add Workout
+      </Button>
+    </ScreenWrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16, backgroundColor: "#F9FAFB" },
-  card: {
-    padding: 10,
-    borderRadius: 12,
-  },
-  cardTitle: {
-    fontWeight: "bold",
-    fontSize: 20,
-  },
-  input: {
-    marginBottom: 12,
-    backgroundColor: "white",
-  },
-  addButton: {
-    marginTop: 10,
-    borderRadius: 8,
-    paddingVertical: 6,
-  },
+  container: { flex: 1, padding: 20 },
+  input: { marginBottom: 15 },
 });
- 
