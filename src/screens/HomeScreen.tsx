@@ -1,101 +1,87 @@
-import React, { useEffect, useState, useContext } from "react";
-import { View, FlatList, StyleSheet, Alert } from "react-native";
-import { AuthContext } from "../context/AuthContext";
-import { getUserWorkouts, deleteWorkout, Workout } from "../services/workoutService";
-import { useNavigation, useFocusEffect } from "@react-navigation/native";
-import { Button, Text, Card, useTheme } from "react-native-paper";
-import ScreenWrapper from "../components/ScreenWrapper";
+import React, { useState, useEffect } from "react";
+import { ScrollView, StyleSheet } from "react-native";
+import { Card, Text, ProgressBar, Button } from "react-native-paper";
+import { useNavigation } from "@react-navigation/native";
 
 export default function HomeScreen() {
-  const { user } = useContext(AuthContext);
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [loading, setLoading] = useState(true);
   const navigation = useNavigation<any>();
-  const theme = useTheme();
-  const colors = theme.colors;
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (user) fetchWorkouts();
-    }, [user])
-  );
+  // Mock stats (later fetch from your backend / context)
+  const [todayWorkouts, setTodayWorkouts] = useState(2);
+  const [todayMinutes, setTodayMinutes] = useState(45);
+  const [weeklyProgress, setWeeklyProgress] = useState(0.6); // 60% of weekly goal
 
-  const fetchWorkouts = async () => {
-    setLoading(true);
-    try {
-      const data = await getUserWorkouts(user!.uid);
-      setWorkouts(data);
-    } catch (err: any) {
-      alert(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <View style={[styles.center, { backgroundColor: colors.surfaceVariant }]}>
-        <Text>Loading...</Text>
-      </View>
-    );
-  }
+  useEffect(() => {
+    // TODO: Fetch real summary & progress from your data
+  }, []);
 
   return (
-     <ScreenWrapper>
-      <Text style={{ fontSize: 24, fontWeight: "bold", marginBottom: 20 }}>My Workouts</Text>
-      <Button
-        mode="contained"
-        buttonColor={colors.primary}
-        style={{ marginBottom: 10 }}
-        onPress={() => navigation.navigate("AddWorkout")}
-      >
-        Add New Workout
-      </Button>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      {/* Today’s Summary */}
+      <Card style={styles.card}>
+        <Card.Title title="Today's Summary" />
+        <Card.Content>
+          <Text variant="bodyLarge">Workouts Planned: {todayWorkouts}</Text>
+          <Text variant="bodyLarge">Total Duration: {todayMinutes} mins</Text>
+        </Card.Content>
+      </Card>
 
-      <FlatList
-        data={workouts}
-        keyExtractor={(item) => item.id!}
-        renderItem={({ item }) => (
-          <Card style={{ padding: 15, marginBottom: 10 }}>
-            <Text style={{ fontWeight: "bold", color: colors.onSurface }}>{item.title}</Text>
-            <Text style={{ color: colors.onSurface }}>Duration: {item.duration} mins</Text>
-            <Text style={{ color: colors.onSurface }}>
-              Date: {item.date.toDate().toLocaleDateString()}
-            </Text>
+      {/* Progress Overview */}
+      <Card style={styles.card}>
+        <Card.Title title="Weekly Progress" />
+        <Card.Content>
+          <Text variant="bodyLarge">Goal Completion: {(weeklyProgress * 100).toFixed(0)}%</Text>
+          <ProgressBar progress={weeklyProgress} style={styles.progress} />
+        </Card.Content>
+      </Card>
 
-            <View style={{ flexDirection: "row", marginTop: 10 }}>
-              <Button onPress={() => navigation.navigate("EditWorkout", { workout: item })}>
-                Edit
-              </Button>
-              <View style={{ width: 10 }} />
-              <Button
-                mode="contained"
-                buttonColor={colors.error}
-                onPress={() =>
-                  Alert.alert("Confirm Delete", "Are you sure?", [
-                    { text: "Cancel" },
-                    {
-                      text: "Delete",
-                      style: "destructive",
-                      onPress: async () => {
-                        await deleteWorkout(item.id!);
-                        fetchWorkouts();
-                      },
-                    },
-                  ])
-                }
-              >
-                Delete
-              </Button>
-            </View>
-          </Card>
-        )}
-      />
-    </ScreenWrapper>
+      {/* Quick Actions */}
+      <Card style={styles.card}>
+        <Card.Title title="Quick Actions" />
+        <Card.Content>
+          <Button
+            mode="contained"
+            style={styles.button}
+            onPress={() => navigation.navigate("AddWorkout")}
+          >
+            Add Workout
+          </Button>
+          <Button
+            mode="outlined"
+            style={styles.button}
+            onPress={() => navigation.navigate("WorkoutList")}
+          >
+            View Workouts
+          </Button>
+          <Button
+            mode="contained-tonal"
+            style={styles.button}
+            onPress={() => navigation.navigate("WorkoutTimer", { duration: 15 })}
+          >
+            Start Quick 15m Timer
+          </Button>
+        </Card.Content>
+      </Card>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
-  center: { flex: 1, justifyContent: "center", alignItems: "center" },
+  container: {
+    flex: 1,
+  },
+  content: {
+    padding: 16,
+  },
+  card: {
+    marginBottom: 16,
+  },
+  progress: {
+    marginTop: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  button: {
+    marginVertical: 6,
+  },
 });
