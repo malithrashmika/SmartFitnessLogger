@@ -4,6 +4,7 @@ import { Text, Card, IconButton, FAB, ActivityIndicator } from "react-native-pap
 import { AuthContext } from "../context/AuthContext";
 import { getUserWorkouts, deleteWorkout, Workout } from "../services/workoutService";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import ScreenWrapper from "../components/ScreenWrapper";
 
 export default function WorkoutListScreen() {
   const { user } = useContext(AuthContext);
@@ -38,7 +39,7 @@ export default function WorkoutListScreen() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScreenWrapper>
       {workouts.length === 0 ? (
         <View style={styles.center}>
           <Text>No workouts yet. Add one!</Text>
@@ -81,7 +82,7 @@ export default function WorkoutListScreen() {
         icon="plus"
         onPress={() => navigation.navigate("AddWorkout")}
       />
-    </View>
+    </ScreenWrapper>
   );
 }
 
