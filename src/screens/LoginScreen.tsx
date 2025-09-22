@@ -3,7 +3,6 @@ import { View, StyleSheet } from "react-native";
 import { AuthContext } from "../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 import { TextInput, Button, Text, useTheme } from "react-native-paper";
-import ScreenWrapper from "../components/ScreenWrapper";
 
 export default function LoginScreen() {
   const { login } = useContext(AuthContext);
@@ -24,7 +23,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <ScreenWrapper>
+    <View style={[styles.container, { backgroundColor: colors.surfaceVariant }]}>
       <Text style={[styles.title, { color: colors.onSurface }]}>Login</Text>
 
       <TextInput
@@ -61,7 +60,7 @@ export default function LoginScreen() {
       >
         Go to Register
       </Button>
-    </ScreenWrapper>
+    </View>
   );
 }
 
